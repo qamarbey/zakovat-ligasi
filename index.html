@@ -168,20 +168,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbw8-wwVzGIeIUOYNGItHzqs
 const API = {
   async call(fn, ...args){
     if (window.MockAPI) return window.MockAPI[fn](...args);
-    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({fn, args, auth: AUTH.get()}), credentials:'omit'});
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({fn, args}), credentials:'omit'});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
-    if (j.auth === false){ const e = new Error(j.error); e.auth = true; throw e; }
     if (!j.ok) throw new Error(j.error);
     return j.result;
   }
 };
-const AUTH = {
-  get(){ try { return JSON.parse(localStorage.getItem('zk_auth') || 'null'); } catch(e){ return null; } },
-  set(a){ a ? localStorage.setItem('zk_auth', JSON.stringify(a)) : localStorage.removeItem('zk_auth'); }
-};
-function needLogin(msg){ AUTH.set(null); S.loaded = false; S.needLogin = true; S.loginErr = msg || ''; render(); }
-
 const DIVS = ['yuqori','orta'];
 const DIV = {
   yuqori:{ name:'Yuqori sinflar', short:'Yuqori sinflar' },
@@ -292,7 +285,7 @@ async function flush(div){
     if (S.dirty[div]) return flush(div);
     setStatus(anyPending() ? 'saving' : 'ok');
   }catch(e){
-    console.error(e); S.inflight[div] = false; S.dirty[div] = true; if (e.auth) return needLogin(); setStatus('err');
+    console.error(e); S.inflight[div] = false; S.dirty[div] = true; setStatus('err');
     clearTimeout(S.timers[div]); S.timers[div] = setTimeout(() => flush(div), 4000);
   }
 }
@@ -307,7 +300,7 @@ async function load(){
     const all = await API.call('getAll');
     all.forEach(x => S.data[x.div] = {version:x.version, obj: normalize(JSON.parse(x.data || '{}'))});
     S.loaded = true; setStatus('ok'); render();
-  }catch(e){ console.error(e); if (e.auth) return needLogin(); setStatus('err'); render(); setTimeout(load, 4000); }
+  }catch(e){ console.error(e); setStatus('err'); render(); setTimeout(load, 4000); }
 }
 function normalize(o){
   o.teams ||= []; o.weeks ||= []; o.settings ||= {method:'sum', placePts:[10,8,6,5,4,3,2,1]};
@@ -327,7 +320,7 @@ async function poll(){
         }
       }
       if (S.status === 'err') setStatus('ok');
-    }catch(e){ if (e.auth) needLogin(); /* tarmoq uzilsa — keyingi urinish */ }
+    }catch(e){ /* tarmoq uzilsa — keyingi urinish */ }
   }
   setTimeout(poll, 3500);
 }
@@ -352,38 +345,17 @@ function render(){
   const tabs = S.div ? `<div class="hd-tabs">${DIVS.map(d => `<button class="hd-tab ${S.div===d?'on':''}" data-act="div" data-div="${d}">${DIV[d].name}</button>`).join('')}</div>`
                      : `<div style="height:18px"></div>`;
   let body;
-  if (S.needLogin) body = loginHtml();
-  else if (!S.loaded) body = `<div class="empty"><h2>Yuklanmoqda…</h2><p>Natijalar Google Sheets bazasidan olinmoqda.</p></div>`;
+  if (!S.loaded) body = `<div class="empty"><h2>Yuklanmoqda…</h2><p>Natijalar Google Sheets bazasidan olinmoqda.</p></div>`;
   else if (!S.div) body = landingHtml();
   else body = `<div class="tabs">${[['game',"O'yin hisobi"],['league','Umumiy reyting'],['teams','Jamoalar'],['weeks','Haftalar']]
       .map(([k,l]) => `<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>` +
       ({game:gameHtml, league:leagueHtml, teams:teamsHtml, weeks:weeksHtml}[S.tab])();
   app.innerHTML = `<header><div class="wrap"><div class="hd-top">
       <div class="brand" data-act="home"><div class="logo">Z</div><div><h1>Zakovat Ligasi</h1><small>${S.div ? DIV[S.div].name + ' · maktab jamoalari reytingi' : 'Maktab jamoalari reytingi'}</small></div></div>
-      <div class="row">${S.needLogin ? '' : statusHtml()}${S.loaded ? `<button class="pill-status" data-act="logout" style="color:#fff">Chiqish</button>` : ''}</div></div>${S.needLogin ? '<div style="height:18px"></div>' : tabs}</div></header>
+      ${statusHtml()}</div>${tabs}</div></header>
       <main><div class="wrap">${body}</div></main>`;
   renderLayer();
 }
-
-function loginHtml(){
-  return `<div class="card" style="max-width:420px;margin:30px auto"><h2>Kirish</h2><p class="sub">Zakovat Ligasi boshqaruviga kirish uchun login va parolni kiriting.</p>
-    <form id="loginForm" style="margin-top:16px;display:grid;gap:12px">
-      <div><label class="lb">Login</label><input class="in" id="lgLogin" autocomplete="username" required></div>
-      <div><label class="lb">Parol</label><input class="in" id="lgPass" type="password" autocomplete="current-password" required></div>
-      ${S.loginErr ? `<div style="color:var(--red);font-weight:700;font-size:14px">${esc(S.loginErr)}</div>` : ''}
-      <button class="btn y big" type="submit" ${S.loggingIn ? 'disabled' : ''}>${S.loggingIn ? 'Tekshirilmoqda…' : 'Kirish'}</button>
-    </form></div>`;
-}
-async function doLogin(login, pass){
-  S.loggingIn = true; S.loginErr = ''; render();
-  AUTH.set({login, pass});
-  try{ await API.call('login'); S.needLogin = false; S.loggingIn = false; setStatus('loading'); render(); load(); }
-  catch(e){ S.loggingIn = false; AUTH.set(null); S.loginErr = e.auth ? "Login yoki parol noto'g'ri" : "Server bilan bog'lanib bo'lmadi, qayta urinib ko'ring"; render(); }
-}
-document.addEventListener('submit', e => {
-  if (e.target.id !== 'loginForm') return; e.preventDefault();
-  doLogin(document.getElementById('lgLogin').value.trim(), document.getElementById('lgPass').value);
-});
 
 function landingHtml(){
   return `<h2 style="font-size:26px">Bo'limni tanlang</h2>
@@ -543,8 +515,7 @@ document.addEventListener('click', e => {
   if (a === 'adjtoggle'){ setTimeout(() => S.adjOpen = el.open, 0); return; }
   const o = S.div ? O() : null;
   switch (a){
-    case 'home': if (S.needLogin) break; S.div = null; S.big = null; render(); break;
-    case 'logout': AUTH.set(null); S.div = null; S.big = null; S.data = {}; needLogin(); break;
+    case 'home': S.div = null; S.big = null; render(); break;
     case 'div': S.div = el.dataset.div; S.sel.clear(); S.openWeek = null; S.big = null; S.tab = 'game'; render(); window.scrollTo(0,0); break;
     case 'tab': S.tab = el.dataset.tab; render(); break;
     case 'pts': S.pts = +el.dataset.p; render(); break;
@@ -602,7 +573,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ if (S.modal){ S.modal = null; renderLayer(); } else if (S.big){ S.big = null; renderLayer(); } }
 });
 
-if (!window.MockAPI && !AUTH.get()) { S.needLogin = true; render(); } else { render(); load(); }
+render(); load();
 setTimeout(poll, 3500);
 </script>
 </body>
