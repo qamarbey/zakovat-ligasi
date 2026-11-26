@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakovat Ligasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#151515; --bg:#F2F1EC; --card:#fff; --line:#E4E2DA; --soft:#EDECE6; --muted:#6F6D66;
+    --y:#FFC20E; --y2:#FFF3CC; --green:#1F9D55; --red:#D23A2A;
+    --hd:'Unbounded',system-ui,sans-serif; --tx:'Manrope',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--tx);font-weight:600;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  /* header */
+  header{background:var(--ink);color:#fff}
+  .hd-top{display:flex;align-items:center;justify-content:space-between;padding-top:16px;gap:12px}
+  .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .logo{width:42px;height:42px;border-radius:10px;background:var(--y);color:var(--ink);display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:20px}
+  .brand h1{margin:0;font-family:var(--hd);font-size:20px;font-weight:700;letter-spacing:-.2px}
+  .brand small{display:block;color:#bdbbb4;font-size:12px;font-weight:600;margin-top:2px}
+  .pill-status{display:flex;align-items:center;gap:7px;background:#2a2a2a;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--y)}
+  .dot.ok{background:#3DDC84}.dot.err{background:#FF6B5B}
+  .hd-tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+  .hd-tab{padding:12px 14px 14px;color:#cfcdc6;font-weight:700;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+  .hd-tab.on{color:var(--y);border-color:var(--y)}
+  main{padding:22px 0 60px}
+  /* pills */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;font-size:15px}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  h2{font-family:var(--hd);font-weight:700;font-size:22px;margin:0;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-weight:500;margin:6px 0 0;font-size:14.5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .empty{border:2px dashed #d9d7cf;border-radius:16px;padding:34px 20px;text-align:center}
+  .empty h2{font-size:21px}
+  .empty p{color:var(--muted);font-weight:500;max-width:560px;margin:10px auto 18px;line-height:1.5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--soft);border:1px solid #dedcd4}
+  .btn:hover{filter:brightness(.97)}
+  .btn.y{background:var(--y);border-color:var(--y)}
+  .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.red{color:var(--red)}
+  .btn.big{width:100%;padding:14px;font-size:16px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .between{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .in{width:100%;background:var(--soft);border:1px solid #dedcd4;border-radius:10px;padding:11px 12px;font-weight:600;font-size:15px;outline:none}
+  .in:focus{border-color:var(--y);box-shadow:0 0 0 3px #ffc20e33}
+  label.lb{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:0 0 6px}
+  .cap{font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:800}
+  /* landing */
+  .land{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+  .div-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;text-align:left;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:14px}
+  .div-card:hover{transform:translateY(-2px);box-shadow:0 10px 30px #0000000f}
+  .div-card .tag{align-self:flex-start;background:var(--y);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+  .div-card h3{font-family:var(--hd);font-size:26px;margin:0}
+  .stats{display:flex;gap:22px;color:var(--muted);font-weight:600;font-size:14px}
+  .stats b{display:block;color:var(--ink);font-family:var(--hd);font-size:22px}
+  .lead{background:var(--y2);border-radius:12px;padding:12px 14px;font-weight:700}
+  .lead small{color:var(--muted);display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+  .live-chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+  .live-chip:before{content:"";width:7px;height:7px;border-radius:50%;background:#FF5A4A;animation:bl 1.2s infinite}
+  @keyframes bl{50%{opacity:.25}}
+  /* game */
+  .game{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}
+  .qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .qnum{font-weight:600;color:#3b3a36}
+  .qnum b{font-family:var(--hd);font-size:38px;font-weight:800;margin:0 4px 0 6px}
+  .ptsel{display:flex;gap:6px;margin-top:8px}
+  .ptsel button{width:44px;height:44px;border-radius:10px;background:var(--soft);border:1px solid #dedcd4;font-family:var(--hd);font-weight:700;font-size:16px}
+  .ptsel button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}
+  .tile{position:relative;text-align:left;background:#F4F3EF;border:2px solid #dedcd4;border-radius:12px;padding:12px 12px 10px;min-height:74px}
+  .tile .nm{font-weight:800;font-size:15px;line-height:1.25;overflow-wrap:break-word}
+  .tile.on .nm{padding-right:30px}
+  .tile .bl{font-size:12.5px;color:var(--muted);margin-top:6px;font-weight:700}
+  .tile.on{background:var(--y2);border-color:var(--y)}
+  .tile .plus{position:absolute;top:8px;right:8px;background:var(--y);border-radius:999px;padding:2px 7px;font-weight:800;font-size:12.5px}
+  .mini-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .mini-actions .btn{font-size:13px;padding:8px 11px}
+  details.adj{border:1px solid var(--line);border-radius:12px;margin-top:14px;padding:0 14px}
+  details.adj summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:800}
+  details.adj summary::-webkit-details-marker{display:none}
+  .adj-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .adj-row .nm{flex:1;font-weight:800}
+  .chip{background:var(--soft);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;color:#3b3a36;white-space:nowrap}
+  .adj-row input{width:76px;text-align:center}
+  .log{margin-top:16px}
+  .log div{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed #d9d7cf;font-size:14px;color:#4a4943;font-weight:600}
+  .log b{font-family:var(--hd);font-size:13px;white-space:nowrap;color:var(--ink)}
+  /* board */
+  .board-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+  .board-h .cap{font-size:12px}
+  .board-h h3{font-family:var(--hd);font-size:24px;margin:2px 0 0}
+  .lb-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;transition:transform .3s}
+  .lb-row.top{border:2px solid var(--y)}
+  .rk{width:36px;height:36px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--hd);font-weight:700;font-size:15px;flex:none}
+  .rk.r1{background:var(--y);color:var(--ink)}
+  .lb-row .nm{flex:1;font-weight:800;font-size:16px;word-break:break-word}
+  .delta{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px;font-weight:800;font-size:13px}
+  .up{color:var(--green)}.dn{color:var(--red)}.eq{color:#8b8981}
+  .gain{background:#E2F5E9;color:var(--green);border-radius:6px;padding:1px 6px;font-size:12px}
+  .sc{font-family:var(--hd);font-weight:800;font-size:24px;min-width:44px;text-align:right}
+  /* table */
+  .tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto;margin-top:18px}
+  table{width:100%;border-collapse:collapse;min-width:640px}
+  th{background:#EDECE6;font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:#5b5a54;font-weight:800;padding:14px 12px;text-align:center;white-space:nowrap}
+  td{padding:12px;border-top:1px solid var(--line);text-align:center;font-size:15.5px;font-weight:600}
+  th.l,td.l{text-align:left}
+  td.nm{font-weight:800;text-align:left}
+  td.tot{font-family:var(--hd);font-weight:800;font-size:20px}
+  tr.first td{background:#FFF3CC}
+  td .rk{margin:0 auto;width:34px;height:34px;background:#EDECE6;color:var(--ink);font-size:14px}
+  td .rk.r1{background:var(--y)}
+  td input.in{width:80px;text-align:center;padding:7px}
+  /* weeks */
+  .wk{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .wk-h{display:flex;align-items:center;gap:8px;padding:14px 16px;width:100%;text-align:left;flex-wrap:wrap}
+  .wk-h b{font-family:var(--hd);font-size:16px;margin-right:4px}
+  .chip.live{background:var(--y)}
+  .wk-b{padding:0 16px 16px}
+  .wk-b .tbl-wrap{margin-top:10px}
+  /* team editor */
+  .team-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px;margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .ck{border:2px solid #dedcd4;background:#F4F3EF;border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px}
+  .ck.on{background:var(--y2);border-color:var(--y)}
+  .note{background:var(--soft);border-radius:10px;padding:11px 13px;color:var(--muted);font-size:13.5px;font-weight:600;margin-top:12px}
+  /* big screen */
+  .bigscreen{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:22px 26px}
+  .bigscreen .bs-h{display:flex;justify-content:space-between;align-items:flex-start}
+  .bigscreen h1{font-family:var(--hd);font-size:clamp(28px,4vw,52px);margin:4px 0 18px;letter-spacing:-.5px}
+  .bigscreen .list{max-width:1100px;margin:0 auto}
+  .bigscreen .lb-row{padding:14px 20px;border-radius:14px}
+  .bigscreen .lb-row .nm{font-size:clamp(20px,2.4vw,32px)}
+  .bigscreen .rk{width:clamp(40px,3.6vw,54px);height:clamp(40px,3.6vw,54px);font-size:clamp(16px,1.8vw,24px)}
+  .bigscreen .sc{font-size:clamp(28px,3.4vw,46px)}
+  .bigscreen table{font-size:20px}
+  .bigscreen td{font-size:clamp(16px,1.6vw,24px);padding:14px}
+  .bigscreen td.tot{font-size:clamp(22px,2.4vw,34px)}
+  /* modal + toast */
+  .modal-bg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:80;padding:16px}
+  .modal{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+  .modal h3{font-family:var(--hd);margin:0 0 8px;font-size:19px}
+  .modal p{color:var(--muted);font-weight:500;margin:0 0 18px;line-height:1.5}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;z-index:90;max-width:92vw;text-align:center}
+  @media (max-width:860px){
+    .game,.land,.grid2{grid-template-columns:1fr}
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .brand h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script>
+/* ============ API (Apps Script yoki lokal sinov) ============ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbw8-wwVzGIeIUOYNGItHzqsad-3SSgulruKXY6KvgFjqWjfbkWA768fi96GyaVaUYLy/exec';
+const API = {
+  async call(fn, ...args){
+    if (window.MockAPI) return window.MockAPI[fn](...args);
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({fn, args, auth: AUTH.get()}), credentials:'omit'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (j.auth === false){ const e = new Error(j.error); e.auth = true; throw e; }
+    if (!j.ok) throw new Error(j.error);
+    return j.result;
+  }
+};
+const AUTH = {
+  get(){ try { return JSON.parse(localStorage.getItem('zk_auth') || 'null'); } catch(e){ return null; } },
+  set(a){ a ? localStorage.setItem('zk_auth', JSON.stringify(a)) : localStorage.removeItem('zk_auth'); }
+};
+function needLogin(msg){ AUTH.set(null); S.loaded = false; S.needLogin = true; S.loginErr = msg || ''; render(); }
+
+const DIVS = ['yuqori','orta'];
+const DIV = {
+  yuqori:{ name:'Yuqori sinflar', short:'Yuqori sinflar' },
+  orta:{ name:"O'rta sinflar", short:"O'rta sinflar" }
+};
+const S = {
+  div:null, tab:'game', status:'loading', loaded:false,
+  data:{}, // div -> {version, obj}
+  dirty:{}, inflight:{}, timers:{},
+  sel:new Set(), pts:1, adjOpen:false, openWeek:null, big:null, modal:null, toast:null,
+};
+
+/* ============ yordamchilar ============ */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => { if(!s) return ''; const [y,m,d]=s.split('-'); return d+'.'+m+'.'+y; };
+const O = () => S.data[S.div].obj;
+const teamMap = o => Object.fromEntries(o.teams.map(t => [t.id, t]));
+const liveWeek = o => o.weeks.find(w => w.status === 'live');
+const doneWeeks = o => o.weeks.filter(w => w.status === 'done').sort((a,b) => a.n - b.n);
+
+/* ballar: base + savollar + tuzatish */
+function weekScores(w, o, uptoQ){
+  const tm = teamMap(o); const sc = {};
+  w.teamIds.forEach(id => { if (tm[id]) sc[id] = (w.base?.[id] || 0) + (w.adj?.[id] || 0); });
+  const qs = uptoQ == null ? w.qs : w.qs.slice(0, uptoQ);
+  qs.forEach(q => q.correct.forEach(id => { if (id in sc) sc[id] += q.pts; }));
+  return sc;
+}
+/* raqobat tartibi: teng ball — teng o'rin (1,1,3...) */
+function ranked(entries, nameOf, tiebreak){
+  const arr = entries.slice().sort((a,b) => (b.score - a.score) || (tiebreak ? tiebreak(a,b) : 0) || nameOf(a.id).localeCompare(nameOf(b.id)));
+  arr.forEach((e,i) => { e.rank = (i > 0 && arr[i-1].score === e.score) ? arr[i-1].rank : i+1; });
+  return arr;
+}
+function weekTable(w, o){
+  const tm = teamMap(o); const sc = weekScores(w, o);
+  const rows = ranked(Object.keys(sc).map(id => ({id, score:sc[id]})), id => tm[id]?.name || '');
+  const max = rows.length ? rows[0].score : 0;
+  rows.forEach(r => {
+    r.league = o.settings.method === 'place' ? (o.settings.placePts[r.rank-1] || 0) : r.score;
+    r.win = r.rank === 1 && max > 0;
+  });
+  return rows;
+}
+function standings(o, weeks){
+  const tm = teamMap(o);
+  const acc = {}; o.teams.forEach(t => acc[t.id] = {id:t.id, score:0, wins:0, played:0, per:{}});
+  weeks.forEach(w => weekTable(w, o).forEach(r => {
+    const a = acc[r.id]; if (!a) return;
+    a.score += r.league; a.played++; a.per[w.id] = r.league; if (r.win) a.wins++;
+  }));
+  return ranked(Object.values(acc), id => tm[id]?.name || '', (a,b) => b.wins - a.wins);
+}
+function leagueTable(o){
+  const dw = doneWeeks(o);
+  const now = standings(o, dw);
+  let prev = null;
+  if (dw.length >= 2){
+    prev = {}; standings(o, dw.slice(0,-1)).filter(r => r.played > 0).forEach(r => prev[r.id] = r.rank);
+  }
+  now.forEach(r => { r.move = (prev && prev[r.id] != null) ? prev[r.id] - r.rank : null; });
+  return {rows: now, weeks: dw};
+}
+function liveBoard(w, o){
+  const tm = teamMap(o); const nm = id => tm[id]?.name || '';
+  const cur = ranked(Object.entries(weekScores(w, o)).map(([id,score]) => ({id, score})), nm);
+  if (w.qs.length){
+    const prevRanks = {}; ranked(Object.entries(weekScores(w, o, w.qs.length-1)).map(([id,score]) => ({id, score})), nm).forEach(r => prevRanks[r.id] = r.rank);
+    const last = w.qs[w.qs.length-1];
+    cur.forEach(r => { r.move = prevRanks[r.id] - r.rank; r.gain = last.correct.includes(r.id) ? last.pts : 0; });
+  } else cur.forEach(r => { r.move = null; r.gain = 0; });
+  return cur;
+}
+const moveHtml = m => m == null || m === 0 ? '<span class="eq">—</span>' : m > 0 ? `<span class="up">▲ ${m}</span>` : `<span class="dn">▼ ${-m}</span>`;
+const methodName = o => o.settings.method === 'place' ? "o'rin bo'yicha ball" : "o'yinlarda to'plangan ballar yig'indisi";
+
+/* ============ saqlash / sinxronlash ============ */
+function report(div){
+  const o = S.data[div].obj; const tm = teamMap(o);
+  const {rows, weeks} = leagueTable(o);
+  const st = [["O'rin","Jamoa","Jami","±"].concat(weeks.map(w => w.n+'-hafta')).concat(["G'alaba","O'yin"])];
+  rows.forEach(r => st.push([r.rank, tm[r.id].name, r.score, r.move == null ? '' : r.move].concat(weeks.map(w => r.per[w.id] ?? '-')).concat([r.wins, r.played])));
+  const wk = [["Hafta","Sana","Holat","O'rin","Jamoa","Ball","Ligaga"]];
+  o.weeks.slice().sort((a,b) => a.n - b.n).forEach(w => weekTable(w, o).forEach(r =>
+    wk.push([w.n+'-hafta', fmtDate(w.date), w.status === 'live' ? 'davom etmoqda' : 'tugagan', r.rank, tm[r.id].name, r.score, r.league])));
+  return {standings: st, weeks: wk};
+}
+function mutate(fn, delay = 0){
+  const div = S.div; fn(S.data[div].obj); render();
+  S.dirty[div] = true; setStatus('saving');
+  clearTimeout(S.timers[div]); S.timers[div] = setTimeout(() => flush(div), delay);
+}
+async function flush(div){
+  if (S.inflight[div] || !S.dirty[div]) return;
+  S.inflight[div] = true; S.dirty[div] = false;
+  const d = S.data[div];
+  try{
+    const res = await API.call('saveState', div, d.version, JSON.stringify(d.obj), report(div));
+    if (res.ok){ d.version = res.version; }
+    else if (res.conflict){
+      d.version = res.version; d.obj = JSON.parse(res.data); S.dirty[div] = false; S.sel.clear();
+      toast("Boshqa qurilmada o'zgartirilgan edi — yangi holat yuklandi. Oxirgi amalni qayta bajaring.");
+      render();
+    }
+    S.inflight[div] = false;
+    if (S.dirty[div]) return flush(div);
+    setStatus(anyPending() ? 'saving' : 'ok');
+  }catch(e){
+    console.error(e); S.inflight[div] = false; S.dirty[div] = true; if (e.auth) return needLogin(); setStatus('err');
+    clearTimeout(S.timers[div]); S.timers[div] = setTimeout(() => flush(div), 4000);
+  }
+}
+const anyPending = () => DIVS.some(d => S.dirty[d] || S.inflight[d]);
+function setStatus(s){ S.status = s; const el = document.getElementById('status'); if (el) el.outerHTML = statusHtml(); }
+function statusHtml(){
+  const m = {loading:['','Yuklanmoqda…'], saving:['','Saqlanmoqda…'], ok:['ok','Saqlandi'], err:['err',"Saqlanmadi, qayta urinilmoqda"]}[S.status];
+  return `<div class="pill-status" id="status"><span class="dot ${m[0]}"></span>${m[1]}</div>`;
+}
+async function load(){
+  try{
+    const all = await API.call('getAll');
+    all.forEach(x => S.data[x.div] = {version:x.version, obj: normalize(JSON.parse(x.data || '{}'))});
+    S.loaded = true; setStatus('ok'); render();
+  }catch(e){ console.error(e); if (e.auth) return needLogin(); setStatus('err'); render(); setTimeout(load, 4000); }
+}
+function normalize(o){
+  o.teams ||= []; o.weeks ||= []; o.settings ||= {method:'sum', placePts:[10,8,6,5,4,3,2,1]};
+  o.weeks.forEach(w => { w.qs ||= []; w.base ||= {}; w.adj ||= {}; w.teamIds ||= []; });
+  return o;
+}
+async function poll(){
+  if (S.loaded && !anyPending()){
+    try{
+      const v = await API.call('getVersions');
+      for (const div of DIVS){
+        if (v[div] > (S.data[div]?.version || 0) && !S.dirty[div] && !S.inflight[div]){
+          const act = document.activeElement;
+          if (act && /INPUT|SELECT|TEXTAREA/.test(act.tagName) && S.div === div) continue; // yozayotgan bo'lsa — keyinroq
+          const x = await API.call('getDiv', div);
+          if (!S.dirty[div] && !S.inflight[div]){ S.data[div] = {version:x.version, obj:normalize(JSON.parse(x.data))}; render(); }
+        }
+      }
+      if (S.status === 'err') setStatus('ok');
+    }catch(e){ if (e.auth) needLogin(); /* tarmoq uzilsa — keyingi urinish */ }
+  }
+  setTimeout(poll, 3500);
+}
+
+/* ============ UI: modal, toast ============ */
+function toast(msg){ S.toast = msg; renderLayer(); clearTimeout(S._tt); S._tt = setTimeout(() => { S.toast = null; renderLayer(); }, 3800); }
+function confirmBox(title, text, okText, onOk, danger){ S.modal = {title, text, okText, onOk, danger}; renderLayer(); }
+function renderLayer(){
+  let h = '';
+  if (S.modal) h += `<div class="modal-bg" data-act="modal-bg"><div class="modal">
+      <h3>${esc(S.modal.title)}</h3><p>${esc(S.modal.text)}</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">Bekor qilish</button>
+      <button class="btn ${S.modal.danger ? 'dark' : 'y'}" data-act="modal-ok">${esc(S.modal.okText)}</button></div></div></div>`;
+  if (S.toast) h += `<div class="toast">${esc(S.toast)}</div>`;
+  if (S.big && S.div) h = bigHtml() + h;
+  document.getElementById('layer').innerHTML = h;
+}
+
+/* ============ render ============ */
+function render(){
+  const app = document.getElementById('app');
+  const tabs = S.div ? `<div class="hd-tabs">${DIVS.map(d => `<button class="hd-tab ${S.div===d?'on':''}" data-act="div" data-div="${d}">${DIV[d].name}</button>`).join('')}</div>`
+                     : `<div style="height:18px"></div>`;
+  let body;
+  if (S.needLogin) body = loginHtml();
+  else if (!S.loaded) body = `<div class="empty"><h2>Yuklanmoqda…</h2><p>Natijalar Google Sheets bazasidan olinmoqda.</p></div>`;
+  else if (!S.div) body = landingHtml();
+  else body = `<div class="tabs">${[['game',"O'yin hisobi"],['league','Umumiy reyting'],['teams','Jamoalar'],['weeks','Haftalar']]
+      .map(([k,l]) => `<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>` +
+      ({game:gameHtml, league:leagueHtml, teams:teamsHtml, weeks:weeksHtml}[S.tab])();
+  app.innerHTML = `<header><div class="wrap"><div class="hd-top">
+      <div class="brand" data-act="home"><div class="logo">Z</div><div><h1>Zakovat Ligasi</h1><small>${S.div ? DIV[S.div].name + ' · maktab jamoalari reytingi' : 'Maktab jamoalari reytingi'}</small></div></div>
+      <div class="row">${S.needLogin ? '' : statusHtml()}${S.loaded ? `<button class="pill-status" data-act="logout" style="color:#fff">Chiqish</button>` : ''}</div></div>${S.needLogin ? '<div style="height:18px"></div>' : tabs}</div></header>
+      <main><div class="wrap">${body}</div></main>`;
+  renderLayer();
+}
+
+function loginHtml(){
+  return `<div class="card" style="max-width:420px;margin:30px auto"><h2>Kirish</h2><p class="sub">Zakovat Ligasi boshqaruviga kirish uchun login va parolni kiriting.</p>
+    <form id="loginForm" style="margin-top:16px;display:grid;gap:12px">
+      <div><label class="lb">Login</label><input class="in" id="lgLogin" autocomplete="username" required></div>
+      <div><label class="lb">Parol</label><input class="in" id="lgPass" type="password" autocomplete="current-password" required></div>
+      ${S.loginErr ? `<div style="color:var(--red);font-weight:700;font-size:14px">${esc(S.loginErr)}</div>` : ''}
+      <button class="btn y big" type="submit" ${S.loggingIn ? 'disabled' : ''}>${S.loggingIn ? 'Tekshirilmoqda…' : 'Kirish'}</button>
+    </form></div>`;
+}
+async function doLogin(login, pass){
+  S.loggingIn = true; S.loginErr = ''; render();
+  AUTH.set({login, pass});
+  try{ await API.call('login'); S.needLogin = false; S.loggingIn = false; setStatus('loading'); render(); load(); }
+  catch(e){ S.loggingIn = false; AUTH.set(null); S.loginErr = e.auth ? "Login yoki parol noto'g'ri" : "Server bilan bog'lanib bo'lmadi, qayta urinib ko'ring"; render(); }
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'loginForm') return; e.preventDefault();
+  doLogin(document.getElementById('lgLogin').value.trim(), document.getElementById('lgPass').value);
+});
+
+function landingHtml(){
+  return `<h2 style="font-size:26px">Bo'limni tanlang</h2>
+    <p class="sub">Har bir bo'limning jamoalari, o'yinlari va reytingi alohida yuritiladi.</p>
+    <div class="land">${DIVS.map(d => {
+      const o = S.data[d].obj; const lt = leagueTable(o); const lw = liveWeek(o);
+      const leader = lt.weeks.length ? lt.rows[0] : null; const tm = teamMap(o);
+      return `<button class="div-card" data-act="div" data-div="${d}">
+        <span class="tag">${d==='yuqori' ? 'Katta sinflar' : 'Kichik sinflar'}</span>
+        <h3>${DIV[d].name}</h3>
+        <div class="stats"><div><b>${o.teams.length}</b>jamoa</div><div><b>${lt.weeks.length}</b>o'yin</div>${lw ? `<div style="align-self:center"><span class="live-chip">${lw.n}-hafta davom etmoqda</span></div>` : ''}</div>
+        ${leader ? `<div class="lead"><small>PESHQADAM</small>${esc(tm[leader.id].name)} — ${leader.score} ball</div>` : `<div class="lead"><small>HALI O'YIN YO'Q</small>Jamoalarni qo'shib, birinchi o'yinni boshlang</div>`}
+        <span class="btn dark" style="align-self:flex-start">Kirish →</span>
+      </button>`;}).join('')}</div>`;
+}
+
+function gameHtml(){
+  const o = O(); const w = liveWeek(o);
+  if (!o.teams.length) return `<div class="empty"><h2>Zakovat ligasini boshlaymiz</h2>
+      <p>Avval jamoalarni qo'shing, keyin haftalik o'yinni boshlang. Har bir savoldan keyin reyting o'zi yangilanadi, o'yin tugagach ballar umumiy reytingga qo'shiladi.</p>
+      <button class="btn y" data-act="tab" data-tab="teams">Jamoalarni qo'shish</button></div>`;
+  if (!w) return newGameHtml(o);
+  const tm = teamMap(o); const sc = weekScores(w, o); const ids = w.teamIds.filter(id => tm[id]);
+  const qn = w.qs.length + 1; const total = Math.max(w.planned || 0, qn);
+  const selN = [...S.sel].filter(id => ids.includes(id)).length;
+  const board = liveBoard(w, o);
+  return `<div class="game">
+    <div class="card">
+      <div class="qhead">
+        <div class="qnum">Savol<b>${qn}</b>/ ${total}</div>
+        <div><div class="cap">To'g'ri javob bali</div>
+          <div class="ptsel">${[1,2,3,4,5].map(p => `<button class="${S.pts===p?'on':''}" data-act="pts" data-p="${p}">${p}</button>`).join('')}</div></div>
+      </div>
+      <div class="cap" style="margin-top:18px">To'g'ri javob bergan jamoalarni belgilang</div>
+      <div class="tiles">${ids.map(id => `<button class="tile ${S.sel.has(id)?'on':''}" data-act="sel" data-id="${id}">
+          ${S.sel.has(id) ? `<span class="plus">+${S.pts}</span>` : ''}<div class="nm">${esc(tm[id].name)}</div><div class="bl">Ball: ${sc[id]}</div></button>`).join('')}</div>
+      <button class="btn y big" data-act="score">${selN ? `Hisoblash · ${selN} jamoa +${S.pts}` : 'Hech kim topmadi, keyingi savol'}</button>
+      <div class="mini-actions">
+        <button class="btn" data-act="undo" ${w.qs.length ? '' : 'disabled'}>Oxirgi savolni bekor qilish</button>
+        <button class="btn" data-act="extra">+1 qo'shimcha savol</button>
+        <button class="btn dark" data-act="finish">O'yinni yakunlash</button>
+      </div>
+      <details class="adj" ${S.adjOpen?'open':''} data-act="adjtoggle"><summary>Ballni qo'lda tuzatish</summary>
+        <p class="sub" style="margin:0 0 12px">Jamoa ballini oshirish yoki kamaytirish uchun son kiriting (masalan 2 yoki -1). U savollardan olingan ballga qo'shiladi.</p>
+        ${ids.map(id => `<div class="adj-row"><span class="nm">${esc(tm[id].name)}</span><span class="chip">Jami: ${sc[id]}</span><span class="sub" style="margin:0">Tuzatish</span>
+          <input class="in" type="number" step="1" value="${w.adj[id]||0}" data-chg="adj" data-w="${w.id}" data-id="${id}"></div>`).join('')}
+      </details>
+      ${w.qs.length ? `<div class="log"><div class="cap" style="border:0;padding:0 0 4px">Savollar jurnali</div>${w.qs.map((q,i) => `<div><b>${i+1}-savol</b><span>${q.correct.length ? q.correct.map(id => esc(tm[id]?.name || '?')).join(', ') + ` (+${q.pts})` : "hech kim topmadi"}</span></div>`).reverse().join('')}</div>` : ''}
+    </div>
+    <div>
+      <div class="board-h"><div><div class="cap">${w.date ? fmtDate(w.date)+' · ' : ''}${ids.length} jamoa</div><h3>${w.n}-hafta</h3></div>
+        <button class="btn" data-act="big" data-mode="live">Katta ekran</button></div>
+      ${boardRows(board, tm)}
+    </div></div>`;
+}
+function boardRows(board, tm){
+  return board.map(r => `<div class="lb-row ${r.rank===1?'top':''}"><div class="rk ${r.rank===1?'r1':''}">${r.rank}</div>
+      <div class="nm">${esc(tm[r.id].name)}</div>
+      <div class="delta">${r.gain ? `<span class="gain">+${r.gain}</span>` : ''}${moveHtml(r.move)}</div>
+      <div class="sc">${r.score}</div></div>`).join('');
+}
+function newGameHtml(o){
+  const n = o.weeks.reduce((m,w) => Math.max(m, w.n), 0) + 1;
+  const ng = S.ng && S.ng.div === S.div ? S.ng : (S.ng = {div:S.div, n, date:today(), planned:12, ids:new Set(o.teams.map(t => t.id))});
+  const dw = doneWeeks(o); const last = dw[dw.length-1]; const tm = teamMap(o);
+  const lastTop = last ? weekTable(last, o)[0] : null;
+  return `<div class="card">
+    <h2>Yangi o'yin</h2><p class="sub">${last ? `Oxirgi o'yin: ${last.n}-hafta${lastTop && lastTop.score > 0 ? ` · g'olib — ${esc(tm[lastTop.id].name)} (${lastTop.score})` : ''}` : "Bu bo'limdagi birinchi o'yin"}</p>
+    <div class="grid2" style="margin-top:16px;grid-template-columns:repeat(3,1fr)">
+      <div><label class="lb">Hafta raqami</label><input class="in" type="number" min="1" value="${ng.n}" data-ng="n"></div>
+      <div><label class="lb">Sana</label><input class="in" type="date" value="${ng.date}" data-ng="date"></div>
+      <div><label class="lb">Savollar soni</label><input class="in" type="number" min="1" value="${ng.planned}" data-ng="planned"></div>
+    </div>
+    <div style="margin-top:16px" class="between"><label class="lb">Qatnashadigan jamoalar (${ng.ids.size} / ${o.teams.length})</label>
+      <div class="row"><button class="btn" style="padding:5px 10px;font-size:12px" data-act="ng-all">Hammasi</button><button class="btn" style="padding:5px 10px;font-size:12px" data-act="ng-none">Hech biri</button></div></div>
+    <div class="checks">${o.teams.map(t => `<button class="ck ${ng.ids.has(t.id)?'on':''}" data-act="ng-t" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+    <div style="margin-top:18px"><button class="btn y big" data-act="start" ${ng.ids.size ? '' : 'disabled'}>O'yinni boshlash</button></div>
+  </div>`;
+}
+
+function leagueTableHtml(o, big){
+  const tm = teamMap(o); const {rows, weeks} = leagueTable(o);
+  return `<div class="tbl-wrap"><table><thead><tr><th>O'rin</th><th class="l">Jamoa</th><th>Jami</th><th>±</th>
+      ${weeks.map(w => `<th>${w.n}-hafta</th>`).join('')}<th>G'alaba</th><th>O'yin</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="${r.rank===1 && weeks.length ? 'first' : ''}"><td><div class="rk ${r.rank===1 && weeks.length ? 'r1':''}">${r.rank}</div></td>
+        <td class="nm">${esc(tm[r.id].name)}</td><td class="tot">${r.score}</td><td>${moveHtml(r.move)}</td>
+        ${weeks.map(w => `<td>${r.per[w.id] ?? '–'}</td>`).join('')}<td>${r.wins}</td><td>${r.played}</td></tr>`).join('')}
+      </tbody></table></div>`;
+}
+function leagueHtml(){
+  const o = O(); const n = doneWeeks(o).length; const lw = liveWeek(o);
+  if (!o.teams.length) return `<div class="empty"><h2>Reyting bo'sh</h2><p>Avval jamoalarni qo'shing.</p><button class="btn y" data-act="tab" data-tab="teams">Jamoalarni qo'shish</button></div>`;
+  return `<div class="between"><div><h2>Umumiy reyting</h2>
+      <p class="sub">${n ? `${n} ta o'yindan keyin.` : "Hali tugagan o'yin yo'q."} Hisoblash usuli: ${methodName(o)}.${lw ? ` ${lw.n}-hafta davom etmoqda — tugagach qo'shiladi.` : ''}</p></div>
+      <button class="btn" data-act="big" data-mode="league">Katta ekran</button></div>${leagueTableHtml(o)}`;
+}
+
+function teamsHtml(){
+  const o = O();
+  return `<div class="card"><h2>Jamoalar</h2><p class="sub">Jamoa nomlarini vergul bilan ajratib, bir vaqtning o'zida bir nechtasini qo'shishingiz mumkin. Nomni bosib tahrirlash mumkin.</p>
+      <div class="row" style="margin-top:14px;flex-wrap:nowrap"><input class="in" id="newTeams" placeholder="Masalan: Zukkolar, Burgutlar, Mantiq"><button class="btn y" data-act="addTeams" style="padding:11px 16px">Qo'shish</button></div>
+      ${o.teams.map(t => `<div class="team-row"><input class="in" value="${esc(t.name)}" data-chg="tname" data-id="${t.id}"><button class="btn" data-act="delTeam" data-id="${t.id}">O'chirish</button></div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Umumiy reyting hisobi</h2><p class="sub">O'yin tugagach jamoa ligaga qancha ball olib kelishini tanlang.</p>
+      <div class="grid2" style="margin-top:14px">
+        <div><label class="lb">Usul</label><select class="in" data-chg="method">
+          <option value="sum" ${o.settings.method==='sum'?'selected':''}>O'yindagi ballar yig'indisi</option>
+          <option value="place" ${o.settings.method==='place'?'selected':''}>O'rin bo'yicha ball</option></select></div>
+        <div><label class="lb">O'rin ballari (1-o'rin, 2-o'rin, …)</label><input class="in" value="${o.settings.placePts.join(', ')}" data-chg="placePts" ${o.settings.method==='place'?'':'disabled'}></div>
+      </div>
+      <div class="note">Usulni o'zgartirsangiz, avval o'tgan haftalar ham yangi usulda qayta hisoblanadi.</div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Ma'lumotlar</h2><p class="sub">Natijalar avtomatik ravishda Google Sheets bazasiga saqlanadi va havolani ochgan har bir qurilmada bir xil ko'rinadi.</p>
+      <div class="row" style="margin-top:14px"><button class="btn red" data-act="wipe">${DIV[S.div].name} — hammasini tozalash</button></div></div>`;
+}
+
+function weeksHtml(){
+  const o = O(); const tm = teamMap(o);
+  const ws = o.weeks.slice().sort((a,b) => b.n - a.n);
+  if (!ws.length) return `<h2>Haftalar</h2><p class="sub">Hali o'yin o'tkazilmagan.</p>`;
+  const hasLive = !!liveWeek(o);
+  return `<h2>Haftalar</h2><p class="sub">Har bir o'yinning yakuniy jadvali. Qatorni bosib oching.</p><div style="margin-top:16px">
+    ${ws.map(w => { const open = S.openWeek === w.id; const rows = open ? weekTable(w, o) : [];
+      return `<div class="wk"><button class="wk-h" data-act="wk" data-w="${w.id}"><b>${w.n}-hafta</b>
+          ${w.status==='live' ? '<span class="chip live">davom etmoqda</span>' : '<span class="chip">tugagan</span>'}
+          ${w.date ? `<span class="chip">${fmtDate(w.date)}</span>` : ''}
+          ${w.qs.length ? `<span class="chip">${w.qs.length} savol</span>` : (Object.keys(w.base).length ? `<span class="chip">natija qo'lda kiritilgan</span>` : '')}
+          <span class="chip">${w.teamIds.filter(id => tm[id]).length} jamoa</span></button>
+        ${open ? `<div class="wk-b">
+          <div class="row"><div><label class="lb">Sana</label><input class="in" type="date" style="width:auto" value="${w.date||''}" data-chg="wdate" data-w="${w.id}"></div>
+            <div style="margin-left:auto" class="row">
+              ${w.status==='live' ? `<button class="btn y" data-act="tab" data-tab="game">O'yin hisobiga o'tish</button>`
+                : `<button class="btn" data-act="reopen" data-w="${w.id}" ${hasLive?'disabled title="Avval joriy o\'yinni yakunlang"':''}>Qayta ochish</button>`}
+              <button class="btn red" data-act="delWeek" data-w="${w.id}">Haftani o'chirish</button></div></div>
+          <div class="tbl-wrap"><table><thead><tr><th>O'rin</th><th class="l">Jamoa</th><th>Ball</th><th>Ligaga</th><th>Tuzatish</th></tr></thead><tbody>
+          ${rows.map(r => `<tr class="${r.rank===1 && r.score>0 ?'first':''}"><td><div class="rk ${r.rank===1?'r1':''}">${r.rank}</div></td><td class="nm">${esc(tm[r.id].name)}</td>
+            <td>${r.score}</td><td>${r.league}</td><td><input class="in" type="number" value="${w.adj[r.id]||0}" data-chg="adj" data-w="${w.id}" data-id="${r.id}"></td></tr>`).join('')}
+          </tbody></table></div></div>` : ''}</div>`; }).join('')}</div>`;
+}
+
+function bigHtml(){
+  const o = O(); const tm = teamMap(o);
+  let title, content;
+  if (S.big === 'live'){
+    const w = liveWeek(o);
+    if (!w){ title = "O'yin yakunlandi"; content = leagueTableHtml(o, true); }
+    else { title = `${w.n}-hafta · ${w.qs.length + 1}-savol`; content = `<div class="list">${boardRows(liveBoard(w, o), tm)}</div>`; }
+  } else { const n = doneWeeks(o).length; title = `Umumiy reyting · ${n} ta o'yindan keyin`; content = leagueTableHtml(o, true); }
+  return `<div class="bigscreen"><div class="bs-h"><div><div class="cap">Zakovat Ligasi · ${DIV[S.div].name}</div><h1>${title}</h1></div>
+     <button class="btn" data-act="big-close">Yopish</button></div>${content}</div>`;
+}
+
+/* ============ hodisalar ============ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'adjtoggle'){ setTimeout(() => S.adjOpen = el.open, 0); return; }
+  const o = S.div ? O() : null;
+  switch (a){
+    case 'home': if (S.needLogin) break; S.div = null; S.big = null; render(); break;
+    case 'logout': AUTH.set(null); S.div = null; S.big = null; S.data = {}; needLogin(); break;
+    case 'div': S.div = el.dataset.div; S.sel.clear(); S.openWeek = null; S.big = null; S.tab = 'game'; render(); window.scrollTo(0,0); break;
+    case 'tab': S.tab = el.dataset.tab; render(); break;
+    case 'pts': S.pts = +el.dataset.p; render(); break;
+    case 'sel': { const id = el.dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); break; }
+    case 'score': { const w = liveWeek(o); const ids = [...S.sel].filter(id => w.teamIds.includes(id));
+      mutate(o => liveWeek(o).qs.push({pts:S.pts, correct:ids})); S.sel.clear(); render(); break; }
+    case 'undo': mutate(o => liveWeek(o).qs.pop()); toast("Oxirgi savol bekor qilindi"); break;
+    case 'extra': mutate(o => { const w = liveWeek(o); w.planned = Math.max(w.planned||0, w.qs.length + 1) + 1; }); break;
+    case 'finish': { const w = liveWeek(o);
+      confirmBox(`${w.n}-hafta yakunlansinmi?`, `${w.qs.length} ta savol hisoblandi. Natijalar umumiy reytingga qo'shiladi. Keyin "Haftalar"dan qayta ochish mumkin.`, "Yakunlash",
+        () => { mutate(o => { liveWeek(o).status = 'done'; }); S.sel.clear(); S.tab = 'league'; render(); }); break; }
+    case 'big': S.big = el.dataset.mode; renderLayer(); break;
+    case 'big-close': S.big = null; renderLayer(); break;
+    case 'ng-t': { const id = el.dataset.id; S.ng.ids.has(id) ? S.ng.ids.delete(id) : S.ng.ids.add(id); render(); break; }
+    case 'ng-all': S.ng.ids = new Set(o.teams.map(t => t.id)); render(); break;
+    case 'ng-none': S.ng.ids = new Set(); render(); break;
+    case 'start': { const ng = S.ng; const n = Math.max(1, +ng.n || 1);
+      if (o.weeks.some(w => w.n === n)) { toast(`${n}-hafta allaqachon bor. Boshqa raqam tanlang.`); break; }
+      mutate(o => o.weeks.push({id:uid(), n, date:ng.date, status:'live', teamIds:o.teams.map(t => t.id).filter(id => ng.ids.has(id)), qs:[], base:{}, adj:{}, planned:Math.max(1, +ng.planned || 12)}));
+      S.ng = null; S.sel.clear(); break; }
+    case 'addTeams': { const inp = document.getElementById('newTeams');
+      const names = inp.value.split(',').map(s => s.trim()).filter(Boolean); if (!names.length) break;
+      const exist = new Set(o.teams.map(t => t.name.toLowerCase()));
+      const fresh = names.filter(n => !exist.has(n.toLowerCase()));
+      if (!fresh.length){ toast("Bu jamoalar allaqachon bor"); break; }
+      mutate(o => { const lw = liveWeek(o); fresh.forEach(n => { const id = uid(); o.teams.push({id, name:n}); if (lw) lw.teamIds.push(id); }); });
+      S.ng = null; toast(`${fresh.length} ta jamoa qo'shildi`); break; }
+    case 'delTeam': { const t = o.teams.find(t => t.id === el.dataset.id);
+      confirmBox(`"${t.name}" o'chirilsinmi?`, "Jamoa barcha jadvallardan, shu jumladan umumiy reytingdan olib tashlanadi.", "O'chirish",
+        () => { mutate(o => { o.teams = o.teams.filter(x => x.id !== t.id); const lw = liveWeek(o); if (lw) lw.teamIds = lw.teamIds.filter(id => id !== t.id); }); S.ng = null; }, true); break; }
+    case 'wk': S.openWeek = S.openWeek === el.dataset.w ? null : el.dataset.w; render(); break;
+    case 'reopen': mutate(o => { o.weeks.find(w => w.id === el.dataset.w).status = 'live'; }); S.tab = 'game'; render(); break;
+    case 'delWeek': { const w = o.weeks.find(w => w.id === el.dataset.w);
+      confirmBox(`${w.n}-hafta o'chirilsinmi?`, "Bu haftaning barcha natijalari o'chadi va umumiy reyting qayta hisoblanadi. Buni qaytarib bo'lmaydi.", "O'chirish",
+        () => mutate(o => { o.weeks = o.weeks.filter(x => x.id !== w.id); }), true); break; }
+    case 'wipe': confirmBox(`${DIV[S.div].name} tozalansinmi?`, "Shu bo'limning barcha jamoalari va o'yinlari o'chadi. Ikkinchi bo'limga tegilmaydi. Buni qaytarib bo'lmaydi.", "Hammasini tozalash",
+        () => { mutate(o => { o.teams = []; o.weeks = []; }); S.ng = null; }, true); break;
+    case 'modal-bg': if (e.target === el){ S.modal = null; renderLayer(); } break;
+    case 'modal-close': S.modal = null; renderLayer(); break;
+    case 'modal-ok': { const f = S.modal.onOk; S.modal = null; renderLayer(); f(); break; }
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target; const k = el.dataset.chg; const g = el.dataset.ng;
+  if (g){ S.ng[g] = g === 'date' ? el.value : +el.value; return; }
+  if (!k) return;
+  if (k === 'adj') mutate(o => { o.weeks.find(w => w.id === el.dataset.w).adj[el.dataset.id] = Math.round(+el.value || 0); });
+  if (k === 'tname'){ const v = el.value.trim(); if (!v) { render(); return; } mutate(o => { o.teams.find(t => t.id === el.dataset.id).name = v; }); }
+  if (k === 'method') mutate(o => { o.settings.method = el.value; });
+  if (k === 'placePts'){ const arr = el.value.split(/[,\s]+/).map(Number).filter(n => !isNaN(n)); if (arr.length) mutate(o => { o.settings.placePts = arr; }); }
+  if (k === 'wdate') mutate(o => { o.weeks.find(w => w.id === el.dataset.w).date = el.value; });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'newTeams') document.querySelector('[data-act="addTeams"]').click();
+  if (e.key === 'Escape'){ if (S.modal){ S.modal = null; renderLayer(); } else if (S.big){ S.big = null; renderLayer(); } }
+});
+
+if (!window.MockAPI && !AUTH.get()) { S.needLogin = true; render(); } else { render(); load(); }
+setTimeout(poll, 3500);
+</script>
+</body>
+</html>
